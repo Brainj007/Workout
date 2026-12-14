@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Workout Cards</title>
+<meta name="theme-color" content="#ffd43b">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a coach's laminated card, readable at arm's length between reps
+   IDEA: a deck of gym exercise cards you flip with your thumb
+   PICTURE: an animated figure on a gym-tape yellow panel doing each move
+   COLOUR+TYPE: tape yellow, black ink, band red; Barlow Condensed + Barlow
+   LAYOUT: one full-screen card at a time, swipe sideways, big thumb buttons below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f1f1f1);--mute:light-dark(#575757,#a9a9a9);--line:light-dark(#e4e4e4,#2c2c2c);--soft:light-dark(#f4f4f2,#1d1d1d);--panel:#ffd43b;--fig:#151515;--fig2:#8d7512;--band:#dd2f28;--wt:#262626;--prop:#c9a116;--btn:light-dark(#111111,#ffd43b);--btnink:light-dark(#ffffff,#111111);--ok:#16955a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--band);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding:calc(env(safe-area-inset-top) + 10px) 16px 8px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.count{font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.count small{font:500 15px Barlow,sans-serif;color:var(--mute);margin-left:6px}
+.reset{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 14px;min-height:36px;font-size:14px;color:var(--mute)}
+.acts{display:flex;gap:8px}.inst{border-color:var(--ink);color:var(--ink);font-weight:600}
+.reset.arm{border-color:var(--band);color:var(--band)}
+.segs{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px;margin-top:8px}
+.segs button{border:0;background:none;padding:10px 0;min-height:28px}
+.segs button i{display:block;height:6px;border-radius:3px;background:var(--line)}
+.segs button.done i{background:var(--ok)}
+.segs button.on i{outline:2px solid var(--ink);outline-offset:1px}
+</style>
+<header class="top">
+  <div class="row">
+    <div class="count" id="count">Card 1 of 11<small id="sub">0 done</small></div>
+    <span class="acts"><button class="reset inst" id="inst" type="button" hidden>Install app</button><button class="reset" id="reset" type="button">Reset</button></span>
+  </div>
+  <nav class="segs" id="segs" aria-label="Jump to card"></nav>
+</header>
+
+<style>
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.card{flex:0 0 100%;width:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overscroll-behavior-y:contain;padding:14px 16px 28px}
+.in{max-width:560px;margin:0 auto}
+.fig{position:relative;height:min(36dvh,330px);min-height:190px;background:var(--panel);border-radius:20px;overflow:hidden}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.num{position:absolute;left:12px;top:10px;font:700 15px "Barlow Condensed",sans-serif;background:#151515;color:#ffd43b;border-radius:99px;padding:2px 10px}
+.chk{position:absolute;right:12px;top:10px;font:600 14px Barlow,sans-serif;background:var(--ok);color:#fff;border-radius:99px;padding:2px 10px;display:none}
+.card.done .chk{display:block}
+.tag{margin:14px 0 0;color:var(--mute);font-size:15px;font-weight:500}
+h2{font:700 clamp(34px,9vw,46px)/1.02 "Barlow Condensed",sans-serif;margin:2px 0 12px;text-wrap:balance}
+.dose{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.dose li{background:var(--soft);border-radius:12px;padding:6px 12px;font-size:14px;color:var(--mute);white-space:nowrap}
+.dose b{display:block;font:700 24px/1.1 "Barlow Condensed",sans-serif;color:var(--ink)}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 12px 42px;font-size:17px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 17px/30px "Barlow Condensed",sans-serif;text-align:center}
+.tip{margin:6px 0 0;padding:12px 14px;border-left:5px solid var(--band);background:var(--soft);border-radius:0 12px 12px 0;font-size:16px}
+.tip strong{display:block;font:700 18px "Barlow Condensed",sans-serif}
+.src{margin:14px 0 0;font-size:13px;color:var(--mute)}
+.src a{color:inherit}
+</style>
+<main class="deck" id="deck" aria-label="Exercise cards"></main>
+
+<style>
+.bar{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px;padding:10px 16px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid var(--line);background:var(--bg)}
+.bar button{min-height:56px;border-radius:16px;border:2px solid var(--ink);background:none;font:700 20px "Barlow Condensed",sans-serif}
+.bar button:disabled{opacity:.3}
+.bar #done{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+.bar #done[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+</style>
+<footer class="bar">
+  <button id="prev" type="button">‹ Back</button>
+  <button id="done" type="button" aria-pressed="false">Mark done</button>
+  <button id="next" type="button">Next ›</button>
+</footer>
+
+<script>
+{
+const G=256,FL=265,R=d=>d*Math.PI/180,f1=n=>n.toFixed(1);
+const SIDE={side:true,sw:3,hw:3,ft:[90,90]},FRONT={side:false,sw:22,hw:13,ft:[-90,90]};
+const HL=['Healthline, reviewed by a physical therapist','https://www.healthline.com/health/shoulder-band-exercise'];
+const FW=['Fit&amp;Well, trainer Seung Sun No','https://www.fitandwell.com/exercise/strength-workouts/an-expert-personal-trainer-assigns-these-five-exercises-to-every-single-client-to-keep-them-moving-well-as-they-age'];
+const BAND=[['1–3','sets'],['8–15','reps'],['Slow','tempo']];
+
+const ln=(a,b,c,w,o='')=>`<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${o}/>`;
+const pl=(p,c,w)=>`<polyline points="${p.map(q=>f1(q[0])+','+f1(q[1])).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const band=(a,b,o=1)=>ln(a,b,'var(--band)',5,`opacity="${o}"`);
+const foot=a=>[a[0]+3,G+6];
+const crossBand=J=>band(foot(J.aR),J.wL)+band(foot(J.aL),J.wR);
+const bell=w=>`<path d="M${f1(w[0]-10)} ${f1(w[1]+8)}Q${f1(w[0])} ${f1(w[1]-10)} ${f1(w[0]+10)} ${f1(w[1]+8)}" fill="none" stroke="var(--wt)" stroke-width="4"/><circle cx="${f1(w[0])}" cy="${f1(w[1]+21)}" r="15" fill="var(--wt)"/>`;
+const dumb=(w,o=1)=>`<g opacity="${o}" fill="var(--wt)"><rect x="${f1(w[0]-17)}" y="${f1(w[1]-2.5)}" width="34" height="5" rx="2"/><rect x="${f1(w[0]-22)}" y="${f1(w[1]-9)}" width="9" height="18" rx="3"/><rect x="${f1(w[0]+13)}" y="${f1(w[1]-9)}" width="9" height="18" rx="3"/></g>`;
+
+const EX=[
+{id:'fly',name:'Reverse fly',tag:'Resistance band · shoulders and upper back',dose:BAND,src:HL,
+ base:FRONT,A:{f:.55,hf:.42,aL:[7,9],aR:[-7,-9],lL:[-12,5],lR:[12,-5],fx:132},B:{aL:[-78,-96],aR:[78,96]},front:J=>crossBand(J)+inset({...SIDE,t:52,aL:[0,0],aR:[-2,-2],lL:[20,-10],lR:[17,-10],fx:150},'Side view'),
+ steps:['Stand on the middle of the band. Cross the ends and take each one in the opposite hand.','Soften your knees and tip forward slightly from the hips, keeping your back flat.','Pull the band out to your sides until your hands reach chest height or a little higher.','Squeeze your shoulder blades together and hold for a moment.','Lower slowly back to the start.'],
+ tip:['Lean forward, then lift','Unlike the lateral raise, you tip your chest forward first. Move slowly; don’t swing.']},
+{id:'front',name:'Front raise',tag:'Resistance band · front of the shoulders',dose:BAND,src:HL,
+ base:SIDE,A:{aL:[10,14],aR:[6,10],lL:[3,0],lR:[-3,0],fx:120},B:{aL:[90,90],aR:[86,86]},
+ back:J=>band(foot(J.aR),J.wR,.55),front:J=>band(foot(J.aL),J.wL),
+ steps:['Stand on the band and hold each end in the opposite hand, palms resting on your thighs.','Brace your abs, keep your spine long and your shoulder blades down.','Raise both arms straight out in front of you to shoulder height.','Pause, then lower slowly.'],
+ tip:['Don’t lean back','Keep your body still; only your arms move.']},
+{id:'lat',name:'Lateral raise',tag:'Resistance band · shoulders, upper back, core',dose:BAND,src:HL,
+ base:FRONT,A:{aL:[-6,-4],aR:[6,4],lL:[-6,-2],lR:[6,2],fx:150},B:{aL:[-100,-112],aR:[100,112]},front:crossBand,
+ steps:['Stand on the band and hold each end in the opposite hand, palms facing in.','Keep a slight bend in your elbows.','Raise your arms out to the sides to a little above shoulder height.','Pause, then lower slowly.'],
+ tip:['Control the way down','Lowering slowly is half the work. Keep your shoulders away from your ears.']},
+{id:'row',name:'Standing row',tag:'Resistance band · middle back and lats',dose:BAND,src:HL,
+ base:SIDE,A:{t:4,aL:[88,90],aR:[85,88],lL:[14,4],lR:[-12,-2],fx:108},B:{t:0,aL:[-38,92],aR:[-42,90]},
+ back:()=>`<rect x="268" y="24" width="24" height="241" rx="3" fill="var(--prop)"/><circle cx="264" cy="104" r="6" fill="var(--wt)"/>`,
+ front:J=>band([262,104],J.wR,.55)+band([262,104],J.wL),
+ steps:['Loop the band around a doorknob or other sturdy object. Make sure the door is shut tight.','Hold an end in each hand, arms out in front, forearms parallel to the floor.','Bend your elbows and pull your hands back toward your ribs, squeezing your shoulder blades.','Return slowly to the start.'],
+ tip:['Stay tall','Don’t arch your back or push your ribs forward. Keep your shoulders down and your neck relaxed.']},
+{id:'pull',name:'Band pull-apart',tag:'Resistance band · rear shoulders and upper back',dose:BAND,src:HL,
+ base:FRONT,A:{ar:.16,aL:[-60,-60],aR:[60,60],lL:[-5,-2],lR:[5,2],fx:150},B:{ar:1,aL:[-88,-94],aR:[88,94]},
+ front:J=>band(J.wL,J.wR),
+ steps:['Hold the band with both hands, arms straight out in front of you at chest height, elbows slightly bent.','Pull the band apart as far as you can, moving your hands out to the sides.','Squeeze your shoulder blades together and hold briefly.','Return slowly to the start.'],
+ tip:['Make it harder','Move your hands closer together on the band. Helps undo rounded shoulders.']},
+{id:'over',name:'Overhead pull-apart',tag:'Resistance band · shoulders, back, triceps',dose:BAND,src:HL,
+ vb:'0 -50 300 330',base:FRONT,A:{aL:[172,178],aR:[-172,-178],lL:[-5,-2],lR:[5,2],fx:150},B:{aL:[268,268],aR:[-268,-268]},
+ front:J=>band(J.wL,J.wR),
+ steps:['Hold the band straight overhead with both hands.','Pull it apart as you lower your arms out to the sides to shoulder height.','Hold briefly, pressing your hands outward.','Return slowly to overhead.'],
+ tip:['Shoulders down','Keep your shoulder blades down, away from your ears, the whole time.']},
+{id:'squat',name:'Squat',tag:'Strength · legs, glutes, core',dose:[['3','sets'],['15','reps'],['90 s','rest']],src:FW,
+ base:SIDE,A:{t:2,aL:[80,84],aR:[78,82],lL:[2,0],lR:[-2,0],fx:130},B:{t:38,aL:[92,92],aR:[90,90],lL:[82,-22],lR:[80,-20]},
+ steps:['Stand with feet about shoulder-width apart, toes turned slightly out.','Brace your core.','Push your hips back and bend your knees to lower down.','Pause at your lowest comfortable point.','Drive through your feet to stand back up.'],
+ tip:['Why it matters','It’s the same motion as getting up from a chair, a car seat or a toilet on your own.']},
+{id:'dead',name:'Deadlift',tag:'Strength · glutes, back, grip',dose:[['3','sets'],['15','reps'],['2 min','rest']],src:FW,
+ base:SIDE,A:{t:50,aL:[4,4],aR:[2,2],lL:[70,-25],lR:[68,-24],fx:110},B:{t:0,aL:[3,3],aR:[1,1],lL:[2,0],lR:[-2,0]},
+ front:J=>bell(J.wL),
+ steps:['Stand with feet hip-width apart, with a weight (kettlebell or dumbbell) on the floor in front of you.','Brace your core, push your hips back and bend your knees to grip the handle.','Drive through your feet and push your hips forward to stand tall, keeping the weight close.','Lower it with control the same way.'],
+ tip:['Save your back','Lift with your legs and hips, not your back. Start light.']},
+{id:'carry',name:'Farmer’s carry',tag:'Strength · core, grip, posture',dose:[['4','sets'],['30 s','walk'],['90 s','rest']],src:FW,
+ base:SIDE,A:{aL:[-4,-2],aR:[5,3],lL:[22,6],lR:[-20,-14],fx:140},B:{aL:[5,3],aR:[-4,-2],lL:[-20,-14],lR:[22,6]},
+ back:J=>dumb(J.wR,.45),front:J=>dumb(J.wL),
+ steps:['Hold a weight in each hand, arms by your sides.','Stand tall and brace your core.','Walk in a straight line for 30 seconds.','Set the weights down between sets.'],
+ tip:['Stay braced','Don’t let the weights pull you sideways. A tight core protects your lower back.']},
+{id:'push',name:'Push-up',tag:'Strength · chest, shoulders, triceps',dose:[['3','sets'],['20','reps'],['2 min','rest']],src:FW,
+ base:{...SIDE,ft:[40,40]},A:{t:63,aL:[0,0],aR:[-2,-2],lL:[-63,-63],lR:[-63,-63],fx:50},B:{t:82.6,aL:[-100,38],aR:[-102,36],lL:[-82.6,-82.6],lR:[-82.6,-82.6]},
+ steps:['Start on hands and knees, hands slightly wider than your shoulders.','Step your legs back until they’re straight.','Brace your core and squeeze your glutes.','Bend your elbows, about 45° from your body, to lower your chest.','Press back up.'],
+ tip:['Make it easier','Do them from your knees, with hands on a bench, or standing against a wall.']},
+{id:'pulldown',name:'Lat pull-down',tag:'Strength · upper back · gym machine',dose:[['3','sets'],['15','reps'],['2 min','rest']],src:FW,
+ base:SIDE,A:{t:0,aL:[172,172],aR:[170,170],lL:[88,2],lR:[92,-1],fx:120},B:{t:-12,aL:[10,170],aR:[6,168]},
+ back:(J,c)=>`<rect x="262" y="8" width="16" height="257" rx="3" fill="var(--prop)"/>${ln([c.px,16],[270,16],'var(--prop)',8)}<rect x="${f1(J.hip[0]-26)}" y="${f1(J.hip[1]+8)}" width="52" height="9" rx="4" fill="var(--prop)"/>${ln([J.hip[0],J.hip[1]+14],[J.hip[0],FL],'var(--prop)',7)}`,
+ front:(J,c)=>`<circle cx="${f1(c.px)}" cy="17" r="7" fill="var(--wt)"/>${ln([c.px,17],J.wL,'var(--wt)',2)}${ln([J.wL[0]-24,J.wL[1]],[J.wL[0]+24,J.wL[1]],'var(--wt)',6)}<rect x="${f1(J.kL[0]-18)}" y="${f1(J.kL[1]-21)}" width="28" height="11" rx="5" fill="var(--prop)"/>`,
+ steps:['Adjust the thigh pad so your legs fit snugly under it.','Grip the bar overhand, slightly wider than shoulder-width.','Sit tall with arms straight and pull your shoulders back.','Pull your elbows down toward your ribs until the bar reaches your upper chest.','Squeeze, then straighten your arms slowly.'],
+ tip:['First time on the machine?','Ask gym staff to help you set it up. No machine today? The band row (card 4) works similar back muscles.']}
+];
+
+function solve(p){
+  const P=(o,a,l)=>[o[0]+l*Math.sin(R(a)),o[1]+l*Math.cos(R(a))],add=(a,v,k)=>[a[0]+v[0]*k,a[1]+v[1]*k];
+  const r=R(p.t||0),up=[Math.sin(r),-Math.cos(r)],pr=[Math.cos(r),Math.sin(r)],f=p.f??1,ar=p.ar??1,o=[0,0];
+  const sc=add(o,up,75*f),hd=add(o,up,75*f+30*(p.hf??1));
+  const J={hip:o,sc,hd,sL:add(sc,pr,-p.sw),sR:add(sc,pr,p.sw),hL:add(o,pr,-p.hw),hR:add(o,pr,p.hw)};
+  J.eL=P(J.sL,p.aL[0],44*ar);J.wL=P(J.eL,p.aL[1],40*ar);J.eR=P(J.sR,p.aR[0],44*ar);J.wR=P(J.eR,p.aR[1],40*ar);
+  J.kL=P(J.hL,p.lL[0],56);J.aL=P(J.kL,p.lL[1],56);J.tL=P(J.aL,p.ft[0],12);
+  J.kR=P(J.hR,p.lR[0],56);J.aR=P(J.kR,p.lR[1],56);J.tR=P(J.aR,p.ft[1],12);
+  J.eye=add(add(hd,pr,7),up,2);
+  let my=-1e9;for(const k in J)my=Math.max(my,J[k][1]);
+  const dx=p.fx-(J.aL[0]+J.aR[0])/2,dy=G-my;
+  for(const k in J)J[k]=[J[k][0]+dx,J[k][1]+dy];
+  return J;
+}
+function figure(J,p){
+  const far=p.side?'var(--fig2)':'var(--fig)',ink='var(--fig)';
+  const armL=pl([J.sL,J.eL,J.wL],ink,12),armR=pl([J.sR,J.eR,J.wR],far,12);
+  const legL=pl([J.hL,J.kL,J.aL,J.tL],ink,13),legR=pl([J.hR,J.kR,J.aR,J.tR],far,13);
+  const torso=`<polygon points="${[J.sL,J.sR,J.hR,J.hL].map(q=>f1(q[0])+','+f1(q[1])).join(' ')}" fill="${ink}" stroke="${ink}" stroke-width="${p.side?20:14}" stroke-linejoin="round"/>`;
+  const head=ln(J.sc,J.hd,ink,9)+`<circle cx="${f1(J.hd[0])}" cy="${f1(J.hd[1])}" r="15" fill="${ink}"${p.hf?' stroke="var(--panel)" stroke-width="3"':''}/>`+(p.side?`<circle cx="${f1(J.eye[0])}" cy="${f1(J.eye[1])}" r="2.4" fill="var(--panel)"/>`:'');
+  return p.side?armR+legR+legL+torso+head+armL:legR+legL+torso+head+armL+armR;
+}
+function inset(p,label){const J=solve(p);let x0=1e9,x1=-1e9,y0=1e9;for(const k in J){x0=Math.min(x0,J[k][0]);x1=Math.max(x1,J[k][0]);y0=Math.min(y0,J[k][1])}
+  const k=.3,bx=220,by=176,bw=74,bh=80,cx=(x0+x1)/2;
+  return `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10" fill="#ffffff" opacity=".55"/><g transform="translate(${bx+bw/2} ${by+bh-8}) scale(${k}) translate(${f1(-cx)} ${-G-6})">${ln([cx-100,FL],[cx+100,FL],'var(--prop)',8)}${figure(J,p)}</g><text x="${bx+bw/2}" y="${by+13}" text-anchor="middle" font-size="11" font-family="Barlow,sans-serif" font-weight="600" fill="#151515">${label}</text>`}
+const mix=(a,b,s)=>typeof a==='number'?a+(b-a)*s:Array.isArray(a)?a.map((v,i)=>mix(v,b[i],s)):a;
+for(const e of EX){e.A={...e.base,...e.A};e.B={...e.A,...e.B};e.c={px:solve(e.A).wL[0]}}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const floor=ln([12,FL],[288,FL],'var(--prop)',4);
+function render(i,s){
+  const e=EX[i],p={};for(const k in e.A)p[k]=mix(e.A[k],e.B[k],s);
+  const J=solve(p);let ghost='';
+  if(reduce)ghost=`<g opacity=".28">${figure(solve(e.A),e.A)}</g>`;
+  svgs[i].innerHTML=floor+(e.back?e.back(J,e.c):'')+ghost+figure(J,p)+(e.front?e.front(J,e.c):'');
+}
+
+const deck=document.getElementById('deck'),segs=document.getElementById('segs');
+deck.innerHTML=EX.map((e,i)=>`<article class="card" id="${e.id}" aria-label="${i+1} of 11: ${e.name}"><div class="in">
+<div class="fig"><svg viewBox="${e.vb||'0 0 300 280'}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Figure demonstrating the ${e.name}"></svg><span class="num">${i+1} / 11</span><span class="chk">✓ Done</span></div>
+<p class="tag">${e.tag}</p><h2>${e.name}</h2>
+<ul class="dose">${e.dose.map(d=>`<li><b>${d[0]}</b>${d[1]}</li>`).join('')}</ul>
+<ol class="steps">${e.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
+<p class="tip"><strong>${e.tip[0]}</strong>${e.tip[1]}</p>
+<p class="src">Start light and stop if anything hurts. Source: <a href="${e.src[1]}" target="_blank" rel="noopener">${e.src[0]}</a></p>
+</div></article>`).join('');
+segs.innerHTML=EX.map((e,i)=>`<button type="button" aria-label="Go to card ${i+1}: ${e.name}"><i></i></button>`).join('');
+const cards=[...deck.children],svgs=cards.map(c=>c.querySelector('svg')),segBtns=[...segs.children];
+EX.forEach((e,i)=>render(i,1));
+
+let done=new Set(),cur=0;
+try{done=new Set(JSON.parse(localStorage.getItem('stack11-done')||'[]'));cur=+localStorage.getItem('stack11-at')||0}catch(_){}
+const save=()=>{try{localStorage.setItem('stack11-done',JSON.stringify([...done]));localStorage.setItem('stack11-at',cur)}catch(_){}};
+const $=id=>document.getElementById(id),prev=$('prev'),next=$('next'),doneBtn=$('done');
+
+function ui(){
+  $('count').firstChild.nodeValue=`Card ${cur+1} of 11`;
+  $('sub').textContent=done.size===11?'All 11 done!':`${done.size} done`;
+  cards.forEach((c,i)=>c.classList.toggle('done',done.has(EX[i].id)));
+  segBtns.forEach((b,i)=>{b.classList.toggle('done',done.has(EX[i].id));b.classList.toggle('on',i===cur)});
+  const d=done.has(EX[cur].id);doneBtn.setAttribute('aria-pressed',d);doneBtn.textContent=d?'✓ Done':'Mark done';
+  prev.disabled=cur===0;next.disabled=cur===10;
+}
+function go(i,smooth=true){
+  i=Math.max(0,Math.min(10,i));
+  deck.scrollTo({left:i*deck.clientWidth,behavior:smooth&&!reduce?'smooth':'auto'});
+  if(!smooth)setCur(i);
+}
+function setCur(i){if(i===cur&&cards[i].dataset.seen)return;render(cur,1);cur=i;cards[i].dataset.seen=1;t0=performance.now();save();ui()}
+let tick=0;
+deck.addEventListener('scroll',()=>{cancelAnimationFrame(tick);tick=requestAnimationFrame(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur)setCur(i)})},{passive:true});
+prev.addEventListener('click',()=>go(cur-1));
+next.addEventListener('click',()=>go(cur+1));
+segBtns.forEach((b,i)=>b.addEventListener('click',()=>go(i)));
+doneBtn.addEventListener('click',()=>{
+  const id=EX[cur].id;
+  if(done.has(id)){done.delete(id)}else{done.add(id);if(cur<10)setTimeout(()=>go(cur+1),450)}
+  save();ui();
+});
+let armT=0;const rb=$('reset');
+rb.addEventListener('click',()=>{
+  if(!rb.classList.contains('arm')){rb.classList.add('arm');rb.textContent='Tap to confirm';armT=setTimeout(()=>{rb.classList.remove('arm');rb.textContent='Reset'},3000);return}
+  clearTimeout(armT);rb.classList.remove('arm');rb.textContent='Reset';done.clear();save();go(0);ui();
+});
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+addEventListener('resize',()=>{deck.scrollLeft=cur*deck.clientWidth});
+
+let t0=performance.now();
+function loop(now){
+  const s=.5-.5*Math.cos(2*Math.PI*((now-t0)%3200)/3200);
+  render(cur,s);requestAnimationFrame(loop);
+}
+cur=Math.max(0,Math.min(10,cur));ui();
+let ip=null;const ib=$('inst');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;ib.hidden=false});
+ib.addEventListener('click',async()=>{if(!ip)return;ip.prompt();try{await ip.userChoice}catch(_){}ip=null;ib.hidden=true});
+addEventListener('appinstalled',()=>{ib.hidden=true});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+requestAnimationFrame(()=>{deck.scrollLeft=cur*deck.clientWidth;cards[cur].dataset.seen=1;if(reduce)render(cur,1);else requestAnimationFrame(loop)});
+}
+</script>
+</body>
+</html>
